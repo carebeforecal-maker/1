@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>内分泌科饮食指导工具 - MVP原型</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 FontAwesome 图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 自定义一些过渡动画 */
+        .btn-transition { transition: all 0.2s ease-in-out; }
+        .active-green { background-color: #dcfce7; border-color: #22c55e; color: #15803d; }
+        .active-orange { background-color: #ffedd5; border-color: #f97316; color: #c2410c; }
+        .active-gray { background-color: #f3f4f6; border-color: #9ca3af; color: #4b5563; }
+        
+        /* 隐藏滚动条但保持滚动功能 (针对手机模拟) */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans">
+
+    <!-- 顶部原型切换导航 (仅用于演示切换不同端) -->
+    <div class="fixed top-0 left-0 right-0 bg-gray-800 text-white p-3 z-50 flex justify-center gap-4 shadow-md">
+        <button onclick="showPage('doctor')" id="nav-doctor" class="px-4 py-2 rounded bg-blue-600 font-bold btn-transition hover:bg-blue-500">
+            <i class="fas fa-laptop-medical mr-2"></i>医生 PC 端
+        </button>
+        <button onclick="showPage('patient-home')" id="nav-patient-home" class="px-4 py-2 rounded bg-gray-600 font-bold btn-transition hover:bg-gray-500">
+            <i class="fas fa-mobile-alt mr-2"></i>患者 首页
+        </button>
+        <button onclick="showPage('patient-check')" id="nav-patient-check" class="px-4 py-2 rounded bg-gray-600 font-bold btn-transition hover:bg-gray-500">
+            <i class="fas fa-check-circle mr-2"></i>患者 打卡页
+        </button>
+    </div>
+
+    <!-- 占位，防止被顶部导航遮挡 -->
+    <div class="h-16"></div>
+
+    <!-- ========================================== -->
+    <!-- 页面 1: 医生端 - 方案定制页 (PC Web) -->
+    <!-- ========================================== -->
+    <div id="page-doctor" class="page-container p-6 max-w-7xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold text-gray-800">制定饮食方案：张三 (男, 52岁, 2型糖尿病)</h1>
+            <span class="bg-blue-100 text-blue-800 text-sm font-medium px-3 py-1 rounded-full">BMI: 26.5 (超重)</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 左侧：参数配置区 -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- 1. 目标设定 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <h2 class="text-lg font-semibold mb-4 flex items-center"><i class="fas fa-bullseye text-blue-600 mr-2"></i> 1. 目标设定</h2>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">每日总热量 (kcal)</label>
+                        <div class="flex items-center">
+                            <input type="number" value="1500" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                            <span class="ml-2 text-gray-500 text-sm">kcal/天</span>
+                        </div>
+                        <a href="#" class="text-xs text-blue-600 hover:underline mt-1 block">根据身高体重自动计算</a>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">三大营养素比例</label>
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1"><span>碳水化合物</span><span class="font-bold text-blue-600">50%</span></div>
+                                <input type="range" min="0" max="100" value="50" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1"><span>蛋白质</span><span class="font-bold text-green-600">20%</span></div>
+                                <input type="range" min="0" max="100" value="20" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-green-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1"><span>脂肪</span><span class="font-bold text-orange-600">30%</span></div>
+                                <input type="range" min="0" max="100" value="30" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-orange-600">
+                            </div>
+                        </div>
+                        <div class="text-right text-xs text-green-600 font-bold mt-2">总和: 100% ✅</div>
+                    </div>
+                </div>
+
+                <!-- 2. 餐次配置 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <h2 class="text-lg font-semibold mb-4 flex items-center"><i class="fas fa-utensils text-blue-600 mr-2"></i> 2. 餐次配置</h2>
+                    <div class="flex gap-2 mb-4">
+                        <button class="flex-1 py-2 border-2 border-blue-600 bg-blue-50 text-blue-700 rounded-lg font-medium text-sm">3 餐</button>
+                        <button class="flex-1 py-2 border border-gray-300 text-gray-600 rounded-lg font-medium text-sm hover:bg-gray-50">4 餐</button>
+                        <button class="flex-1 py-2 border border-gray-300 text-gray-600 rounded-lg font-medium text-sm hover:bg-gray-50">5 餐</button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-sm">
+                            <span>早餐 (07:30)</span>
+                            <input type="number" value="30" class="w-16 border border-gray-300 rounded px-2 py-1 text-center">%
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span>午餐 (12:00)</span>
+                            <input type="number" value="40" class="w-16 border border-gray-300 rounded px-2 py-1 text-center">%
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span>晚餐 (18:00)</span>
+                            <input type="number" value="30" class="w-16 border border-gray-300 rounded px-2 py-1 text-center">%
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：方案生成与预览区 -->
+            <div class="lg:col-span-2">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold flex items-center"><i class="fas fa-clipboard-list text-blue-600 mr-2"></i> 3. 方案预览 (生活化份量)</h2>
+                        <button class="text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 btn-transition">
+                            <i class="fas fa-magic mr-1"></i> 一键生成推荐
+                        </button>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto space-y-4 pr-2">
+                        <!-- 早餐卡片 -->
+                        <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                            <div class="flex justify-between items-center mb-3 border-b border-gray-200 pb-2">
+                                <h3 class="font-bold text-gray-800">🌅 早餐 (预计 450 kcal)</h3>
+                                <span class="text-xs text-gray-500">碳水 55% | 蛋白 20% | 脂肪 25%</span>
+                            </div>
+                            <div class="space-y-3">
+                                <!-- 食物项 1 -->
+                                <div class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl">🥟</div>
+                                        <div>
+                                            <div class="font-medium text-gray-800">菜肉包</div>
+                                            <div class="text-sm text-gray-500">1个中等大小 <span class="text-gray-400">(约 80g)</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold text-gray-800">200 kcal</div>
+                                        <button class="text-xs text-blue-600 hover:underline mt-1">替换</button>
+                                    </div>
+                                </div>
+                                <!-- 食物项 2 -->
+                                <div class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-xl">🥛</div>
+                                        <div>
+                                            <div class="font-medium text-gray-800">纯牛奶</div>
+                                            <div class="text-sm text-gray-500">1杯 <span class="text-gray-400">(约 250ml)</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold text-gray-800">135 kcal</div>
+                                        <button class="text-xs text-blue-600 hover:underline mt-1">替换</button>
+                                    </div>
+                                </div>
+                                <!-- 食物项 3 -->
+                                <div class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-xl">🥒</div>
+                                        <div>
+                                            <div class="font-medium text-gray-800">凉拌黄瓜</div>
+                                            <div class="text-sm text-gray-500">1小碟 <span class="text-gray-400">(约 100g)</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold text-gray-800">15 kcal</div>
+                                        <button class="text-xs text-blue-600 hover:underline mt-1">替换</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 午餐卡片 -->
+                        <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                            <div class="flex justify-between items-center mb-3 border-b border-gray-200 pb-2">
+                                <h3 class="font-bold text-gray-800">☀️ 午餐 (预计 600 kcal)</h3>
+                                <span class="text-xs text-gray-500">碳水 50% | 蛋白 25% | 脂肪 25%</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center text-xl">🍚</div>
+                                        <div>
+                                            <div class="font-medium text-gray-800">杂粮饭</div>
+                                            <div class="text-sm text-gray-500">1平碗 <span class="text-gray-400">(约 150g)</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold text-gray-800">180 kcal</div>
+                                        <button class="text-xs text-blue-600 hover:underline mt-1">替换</button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center text-xl">🥩</div>
+                                        <div>
+                                            <div class="font-medium text-gray-800">清蒸鲈鱼</div>
+                                            <div class="text-sm text-gray-500">1掌心大小 <span class="text-gray-400">(约 80g)</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold text-gray-800">95 kcal</div>
+                                        <button class="text-xs text-blue-600 hover:underline mt-1">替换</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 底部操作栏 -->
+                    <div class="mt-6 pt-4 border-t border-gray-200 flex justify-end gap-3">
+                        <button class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 btn-transition">取消</button>
+                        <button class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium shadow-md btn-transition flex items-center">
+                            <i class="fas fa-paper-plane mr-2"></i> 保存并下发至患者端
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 页面 2: 患者端 - 今日方案首页 (Mobile View) -->
+    <!-- ========================================== -->
+    <div id="page-patient-home" class="page-container hidden max-w-md mx-auto bg-gray-50 min-h-screen relative shadow-2xl">
+        <!-- 模拟手机顶部状态栏 -->
+        <div class="bg-blue-600 text-white p-4 pt-8 rounded-b-3xl shadow-md">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h1 class="text-xl font-bold">今日饮食方案</h1>
+                    <p class="text-blue-100 text-sm">目标: 1500 kcal | 碳50% 蛋20% 脂30%</p>
+                </div>
+                <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user text-xl"></i>
+                </div>
+                <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center ml-2">
+                    <i class="fas fa-bell text-xl"></i>
+                </div>
+            </div>
+            
+            <!-- 热量进度环 (简化版视觉) -->
+            <div class="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
+                <div class="flex justify-between items-end mb-2">
+                    <span class="text-3xl font-bold">450</span>
+                    <span class="text-blue-100 text-sm mb-1">/ 1500 kcal</span>
+                </div>
+                <div class="w-full bg-blue-900/30 rounded-full h-3">
+                    <div class="bg-green-400 h-3 rounded-full" style="width: 30%"></div>
+                </div>
+                <p class="text-xs text-blue-100 mt-2 text-right">今日已摄入估算 30%</p>
+            </div>
+        </div>
+
+        <!-- 餐次时间轴 -->
+        <div class="p-4 space-y-4 pb-24">
+            <!-- 早餐 (已完成) -->
+            <div class="bg-white rounded-xl shadow-sm border-l-4 border-green-500 overflow-hidden">
+                <div class="p-4 bg-green-50/50 flex justify-between items-center cursor-pointer" onclick="toggleMeal('breakfast')">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🌅</span>
+                        <div>
+                            <h3 class="font-bold text-gray-800">早餐</h3>
+                            <p class="text-xs text-gray-500">07:30 | 目标 450 kcal</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-medium">✅ 已打卡</span>
+                        <i class="fas fa-chevron-down text-gray-400 transition-transform" id="icon-breakfast"></i>
+                    </div>
+                </div>
+                <!-- 展开内容 -->
+                <div id="meal-breakfast" class="p-4 border-t border-gray-100 hidden">
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">🥟</span>
+                            <div class="flex-1">
+                                <div class="font-medium text-gray-800">菜肉包</div>
+                                <div class="text-sm text-gray-500">1个中等大小 (约 80g)</div>
+                            </div>
+                            <span class="text-sm font-bold text-gray-600">200 kcal</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">🥛</span>
+                            <div class="flex-1">
+                                <div class="font-medium text-gray-800">纯牛奶</div>
+                                <div class="text-sm text-gray-500">1杯 (约 250ml)</div>
+                            </div>
+                            <span class="text-sm font-bold text-gray-600">135 kcal</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 午餐 (待打卡) -->
+            <div class="bg-white rounded-xl shadow-sm border-l-4 border-blue-500 overflow-hidden">
+                <div class="p-4 flex justify-between items-center cursor-pointer" onclick="toggleMeal('lunch')">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">☀️</span>
+                        <div>
+                            <h3 class="font-bold text-gray-800">午餐</h3>
+                            <p class="text-xs text-gray-500">12:00 | 目标 600 kcal</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full font-medium">待记录</span>
+                        <i class="fas fa-chevron-down text-gray-400 transition-transform" id="icon-lunch"></i>
+                    </div>
+                </div>
+                <!-- 展开内容 -->
+                <div id="meal-lunch" class="p-4 border-t border-gray-100">
+                    <div class="space-y-4 mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">🍚</span>
+                            <div class="flex-1">
+                                <div class="font-medium text-gray-800">杂粮饭</div>
+                                <div class="text-sm text-gray-500 font-semibold text-blue-600">1平碗 (约 150g)</div>
+                            </div>
+                            <span class="text-sm font-bold text-gray-600">180 kcal</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">🥩</span>
+                            <div class="flex-1">
+                                <div class="font-medium text-gray-800">清蒸鲈鱼</div>
+                                <div class="text-sm text-gray-500 font-semibold text-blue-600">1掌心大小 (约 80g)</div>
+                            </div>
+                            <span class="text-sm font-bold text-gray-600">95 kcal</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">🥦</span>
+                            <div class="flex-1">
+                                <div class="font-medium text-gray-800">清炒菠菜</div>
+                                <div class="text-sm text-gray-500 font-semibold text-blue-600">1小碟 (约 150g)</div>
+                            </div>
+                            <span class="text-sm font-bold text-gray-600">45 kcal</span>
+                        </div>
+                    </div>
+                    <!-- 核心交互按钮 -->
+                    <button onclick="showPage('patient-check')" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold shadow-md hover:bg-blue-700 btn-transition flex items-center justify-center gap-2">
+                        <i class="fas fa-pen-to-square"></i> 记录本餐
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模拟底部导航 -->
+        <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 flex justify-around py-3 text-xs text-gray-500 z-40">
+            <div class="flex flex-col items-center text-blue-600">
+                <i class="fas fa-home text-xl mb-1"></i>
+                <span>今日方案</span>
+            </div>
+            <div class="flex flex-col items-center hover:text-blue-600 cursor-pointer">
+                <i class="fas fa-chart-line text-xl mb-1"></i>
+                <span>我的报告</span>
+            </div>
+            <div class="flex flex-col items-center hover:text-blue-600 cursor-pointer">
+                <i class="fas fa-user text-xl mb-1"></i>
+                <span>我的</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 页面 3: 患者端 - 极简打卡页 (Mobile View) -->
+    <!-- ========================================== -->
+    <div id="page-patient-check" class="page-container hidden max-w-md mx-auto bg-gray-50 min-h-screen relative shadow-2xl flex flex-col">
+        <!-- 顶部导航 -->
+        <div class="bg-white p-4 pt-8 shadow-sm flex items-center gap-3 z-10">
+            <button onclick="showPage('patient-home')" class="text-gray-600 hover:text-gray-900">
+                <i class="fas fa-arrow-left text-xl"></i>
+            </button>
+            <h1 class="text-lg font-bold text-gray-800">记录：午餐</h1>
+        </div>
+
+        <div class="flex-1 p-4 overflow-y-auto">
+            <!-- 提示语 -->
+            <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 mb-6 flex items-start gap-2">
+                <i class="fas fa-info-circle text-blue-500 mt-1"></i>
+                <p class="text-sm text-blue-800">无需精确输入数字，请根据实际食用情况，为整餐选择最接近的状态。</p>
+            </div>
+
+            <!-- 核心：整餐快速评估区 -->
+            <h3 class="font-bold text-gray-800 mb-3">这顿饭整体吃得怎么样？</h3>
+            <div class="grid grid-cols-3 gap-3 mb-8">
+                <!-- 偏少按钮 -->
+                <button onclick="selectStatus(this, 'less')" class="status-btn border-2 border-gray-200 bg-white rounded-xl p-4 flex flex-col items-center gap-2 btn-transition hover:border-gray-300">
+                    <i class="fas fa-minus text-2xl text-gray-400"></i>
+                    <span class="font-bold text-gray-600">偏少</span>
+                    <span class="text-xs text-gray-400">约70%</span>
+                </button>
+                
+                <!-- 合适按钮 (默认选中) -->
+                <button onclick="selectStatus(this, 'normal')" class="status-btn border-2 border-green-500 bg-green-50 rounded-xl p-4 flex flex-col items-center gap-2 btn-transition shadow-sm">
+                    <i class="fas fa-check-circle text-3xl text-green-600"></i>
+                    <span class="font-bold text-green-700">合适/相近</span>
+                    <span class="text-xs text-green-600">约100%</span>
+                </button>
+                
+                <!-- 偏多按钮 -->
+                <button onclick="selectStatus(this, 'more')" class="status-btn border-2 border-gray-200 bg-white rounded-xl p-4 flex flex-col items-center gap-2 btn-transition hover:border-gray-300">
+                    <i class="fas fa-plus text-2xl text-orange-400"></i>
+                    <span class="font-bold text-gray-600">偏多</span>
+                    <span class="text-xs text-gray-400">约130%</span>
+                </button>
+            </div>
+
+            <!-- 单项微调 (折叠面板) -->
+            <div class="mb-6">
+                <button class="flex items-center justify-between w-full text-sm text-gray-600 font-medium mb-2" onclick="toggleDetails()">
+                    <span>需要针对某道菜单独调整？</span>
+                    <i class="fas fa-chevron-down" id="detail-icon"></i>
+                </button>
+                <div id="detail-panel" class="hidden space-y-2 bg-white p-3 rounded-lg border border-gray-200">
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <span class="text-sm">🍚 杂粮饭 (1平碗)</span>
+                        <div class="flex gap-1">
+                            <button class="px-2 py-1 text-xs rounded bg-gray-100 text-gray-600">少</button>
+                            <button class="px-2 py-1 text-xs rounded bg-green-100 text-green-700 font-bold border border-green-300">合适</button>
+                            <button class="px-2 py-1 text-xs rounded bg-gray-100 text-gray-600">多</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <span class="text-sm">🥩 清蒸鲈鱼 (1掌心)</span>
+                        <div class="flex gap-1">
+                            <button class="px-2 py-1 text-xs rounded bg-gray-100 text-gray-600">少</button>
+                            <button class="px-2 py-1 text-xs rounded bg-green-100 text-green-700 font-bold border border-green-300">合适</button>
+                            <button class="px-2 py-1 text-xs rounded bg-gray-100 text-gray-600">多</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 备注区 -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">其他备注 (选填)</label>
+                <textarea class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none" rows="3" placeholder="例如：中午多吃了一块红烧肉，或者用食物秤称了具体重量..."></textarea>
+            </div>
+        </div>
+
+        <!-- 底部提交栏 -->
+        <div class="p-4 bg-white border-t border-gray-200">
+            <button onclick="submitCheck()" class="w-full bg-green-600 text-white py-3.5 rounded-xl font-bold text-lg shadow-md hover:bg-green-700 btn-transition flex items-center justify-center gap-2">
+                <i class="fas fa-check"></i> 确认提交
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script>
+        // 页面切换逻辑
+        function showPage(pageId) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page-container').forEach(el => el.classList.add('hidden'));
+            // 显示目标页面
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            
+            // 更新顶部导航按钮状态
+            document.querySelectorAll('#nav-doctor, #nav-patient-home, #nav-patient-check').forEach(btn => {
+                btn.classList.remove('bg-blue-600');
+                btn.classList.add('bg-gray-600');
+            });
+            document.getElementById('nav-' + pageId).classList.remove('bg-gray-600');
+            document.getElementById('nav-' + pageId).classList.add('bg-blue-600');
+
+            // 滚动到顶部
+            window.scrollTo(0, 0);
+        }
+
+        // 患者端：展开/收起餐次详情
+        function toggleMeal(mealId) {
+            const content = document.getElementById('meal-' + mealId);
+            const icon = document.getElementById('icon-' + mealId);
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // 患者端：打卡状态选择逻辑
+        function selectStatus(btn, status) {
+            // 重置所有按钮样式
+            const buttons = document.querySelectorAll('.status-btn');
+            buttons.forEach(b => {
+                b.className = 'status-btn border-2 border-gray-200 bg-white rounded-xl p-4 flex flex-col items-center gap-2 btn-transition hover:border-gray-300';
+                // 恢复图标颜色
+                const icon = b.querySelector('i');
+                const text = b.querySelector('span:first-of-type');
+                const subtext = b.querySelector('span:last-of-type');
+                
+                if(b.innerText.includes('偏少')) {
+                    icon.className = 'fas fa-minus text-2xl text-gray-400';
+                    text.className = 'font-bold text-gray-600';
+                    subtext.className = 'text-xs text-gray-400';
+                } else if(b.innerText.includes('合适')) {
+                    icon.className = 'fas fa-check-circle text-3xl text-gray-400'; // 默认重置为灰色，下面会覆盖
+                    text.className = 'font-bold text-gray-600';
+                    subtext.className = 'text-xs text-gray-400';
+                } else {
+                    icon.className = 'fas fa-plus text-2xl text-gray-400';
+                    text.className = 'font-bold text-gray-600';
+                    subtext.className = 'text-xs text-gray-400';
+                }
+            });
+
+            // 设置选中按钮样式
+            if (status === 'less') {
+                btn.className = 'status-btn border-2 border-gray-400 bg-gray-100 rounded-xl p-4 flex flex-col items-center gap-2 btn-transition shadow-sm';
+                btn.querySelector('i').className = 'fas fa-minus text-2xl text-gray-600';
+                btn.querySelector('span:first-of-type').className = 'font-bold text-gray-800';
+            } else if (status === 'normal') {
+                btn.className = 'status-btn border-2 border-green-500 bg-green-50 rounded-xl p-4 flex flex-col items-center gap-2 btn-transition shadow-sm';
+                btn.querySelector('i').className = 'fas fa-check-circle text-3xl text-green-600';
+                btn.querySelector('span:first-of-type').className = 'font-bold text-green-700';
+                btn.querySelector('span:last-of-type').className = 'text-xs text-green-600';
+            } else if (status === 'more') {
+                btn.className = 'status-btn border-2 border-orange-400 bg-orange-50 rounded-xl p-4 flex flex-col items-center gap-2 btn-transition shadow-sm';
+                btn.querySelector('i').className = 'fas fa-plus text-2xl text-orange-500';
+                btn.querySelector('span:first-of-type').className = 'font-bold text-orange-700';
+                btn.querySelector('span:last-of-type').className = 'text-xs text-orange-600';
+            }
+        }
+
+        // 患者端：展开/收起单项调整
+        function toggleDetails() {
+            const panel = document.getElementById('detail-panel');
+            const icon = document.getElementById('detail-icon');
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                panel.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // 患者端：模拟提交
+        function submitCheck() {
+            // 简单模拟加载和成功提示
+            const btn = document.querySelector('#page-patient-check button.bg-green-600');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 提交中...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                alert('✅ 记录成功！数据已同步给您的主治医生。');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                showPage('patient-home');
+            }, 800);
+        }
+
+        // 初始化：默认展开午餐
+        window.onload = function() {
+            // 可以在这里添加初始化逻辑
+        };
+    </script>
+</body>
+</html>
